@@ -1,0 +1,42 @@
+[
+  {
+    "name": "HUU Nam",
+    "character": "HỌA SĨ MỰC",
+    "score": 1851,
+    "time_sec": 40.6,
+    "max_combo": 19,
+    "date": "2026-12-01"
+  },
+  {
+    "name": "Minh Khôi",
+    "character": "HỌA SĨ MỰC",
+    "score": 1850,
+    "time_sec": 42.5,
+    "max_combo": 24,
+    "date": "2026-01-10"
+  },
+  {
+    "name": "An Nhiên",
+    "character": "HỌA SĨ MỰC",
+    "score": 1620,
+    "time_sec": 51.2,
+    "max_combo": 19,
+    "date": "2026-01-12"
+  },
+  {
+    "name": "Quốc Bảo",
+    "character": "HỌA SĨ MỰC",
+    "score": 1410,
+    "time_sec": 63.8,
+    "max_combo": 15,
+    "date": "2026-01-14"
+  },
+  {
+    "name": "Lan Anh",
+    "character": "HỌA SĨ MỰC",
+    "score": 1240,
+    "time_sec": 74.0,
+    "max_combo": 12,
+    "date": "2026-01-15"
+  }
+]
