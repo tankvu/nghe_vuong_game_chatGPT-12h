@@ -21,14 +21,19 @@ FPS = 60
 PREVIEW_W, PREVIEW_H = 280, 210
 
 # Chỉ số chiến đấu
-BOSS_MAX_HP = 1200
-PLAYER_MAX_HP = 100
+BOSS_MAX_HP = 5000
+PHASE_2_THRESHOLD = 2500
+STUN_DURATION = 4.0
+MAX_HEAL_PHASE_2 = 1000
+HEAL_REDUCE_PER_HIT = 50
+PLAYER_MAX_HP = 450
 ENERGY_MAX = 100
 
-PUNCH_DAMAGE = 15
+PUNCH_DAMAGE = 45
 PUNCH_COOLDOWN = 0.22         # Nhịp hồi chiêu đánh thường
 PUNCH_ENERGY = 8
-ULTI_DAMAGE = 260
+HEAVY_DAMAGE = 110
+ULTI_DAMAGE = 450
 ULTI_STUN = 3.0
 STUN_BONUS = 1.5              # Đánh boss đang choáng +50% sát thương
 FIRE_DAMAGE = 18
@@ -56,6 +61,8 @@ FOOT_STEP_SPEED_THR = 0.75    # Tốc độ di chuyển của từng cổ chân 
 BODY_SPEED_THR = 0.55         # Tốc độ ngang thân (dự phòng khi chân khuất)
 STEP_LIFT_DELTA_THR = 0.14    # Chênh lệch độ cao 2 cổ chân thay đổi đột ngột khi bước
 MOVE_STOP_HOLD = 0.18         # Giữ trạng thái "đang di chuyển" thêm 0.18s để HUD / tracking ổn định
+MOVE_INPUT_DEADZONE = 0.035    # Bỏ rung vị trí rất nhỏ quanh tâm đứng
+MOVE_INPUT_SMOOTH_TAU = 0.075 # Hằng số làm mượt vị trí ngang (giây)
 
 # 2. Đánh thường (độc lập với tracking chân)
 HAND_UP_PUNCH_Y = -0.05  # Tay "giơ lên" chỉ cần cao hơn đường vai một chút

@@ -1,5 +1,6 @@
-.venv/
 __pycache__/
-*.pyc
-.DS_Store
-logs/
+*.py[cod]
+data/leaderboard.json
+assets/intro.mp4
+.venv/
+venv/

@@ -350,7 +350,7 @@ class TutorialPopup:
 # 02. MENU CHỌN CHIẾN BINH
 # ======================================================================
 class MenuScreen:
-    """Màn hình chọn chiến binh: hiện tại chỉ cho chọn nhân vật mặc định."""
+    """Màn hình chọn chiến binh: hỗ trợ Họa Sĩ Mực và Sinh Viên Kiến Trúc."""
 
     def __init__(self, bg, fonts):
         self.bg = bg
@@ -404,8 +404,19 @@ class MenuScreen:
             return "video"
         if self.btn_play.clicked(event):
             return "ready"
-        if event.type == pygame.KEYDOWN and event.key in (pygame.K_RETURN, pygame.K_SPACE):
-            return "ready"
+        if event.type == pygame.KEYDOWN:
+            if event.key in (pygame.K_RETURN, pygame.K_SPACE):
+                return "ready"
+            if event.key in (pygame.K_LEFT, pygame.K_a):
+                unlocked = [idx for idx, c in enumerate(CHARACTERS) if c.unlocked]
+                if unlocked:
+                    pos = unlocked.index(self.selected_idx) if self.selected_idx in unlocked else 0
+                    self.selected_idx = unlocked[(pos - 1) % len(unlocked)]
+            elif event.key in (pygame.K_RIGHT, pygame.K_d):
+                unlocked = [idx for idx, c in enumerate(CHARACTERS) if c.unlocked]
+                if unlocked:
+                    pos = unlocked.index(self.selected_idx) if self.selected_idx in unlocked else 0
+                    self.selected_idx = unlocked[(pos + 1) % len(unlocked)]
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
             for i, rect in enumerate(self.card_rects):
                 if rect.collidepoint(event.pos):
@@ -413,10 +424,7 @@ class MenuScreen:
                     if ch.unlocked:
                         self.selected_idx = i
                     else:
-                        self.toast = "%s chưa mở khóa — hiện tại chỉ chọn nhân vật mặc định (%s)!" % (
-                            ch.name,
-                            CHARACTERS[0].name,
-                        )
+                        self.toast = "%s chưa mở khóa — hãy chọn Họa Sĩ Mực hoặc Sinh Viên Kiến Trúc!" % ch.name
                         self.toast_timer = 2.6
         return None
 
@@ -443,7 +451,7 @@ class MenuScreen:
         )
         draw_text(
             screen,
-            "Hiện tại mở khóa nhân vật mặc định — các chiến binh khác sẽ được bổ sung sau",
+            "Chọn Họa Sĩ Mực hoặc Sinh Viên Kiến Trúc — các chiến binh khác sẽ được bổ sung sau",
             self.fonts["sm"],
             COLORS["muted"],
             (50, 102),
@@ -468,10 +476,11 @@ class MenuScreen:
                 spr_sm.set_alpha(95)
             screen.blit(spr_sm, (rect.centerx - 75, rect.top + 12))
 
+            name_font = self.fonts["xs"] if len(ch.name) > 15 else self.fonts["sm"]
             draw_text(
                 screen,
                 ch.name,
-                self.fonts["sm"],
+                name_font,
                 COLORS["gold"] if selected else (COLORS["text"] if ch.unlocked else (130, 125, 150)),
                 (rect.centerx, rect.bottom - 76),
                 "center",
@@ -493,12 +502,13 @@ class MenuScreen:
                 pygame.draw.rect(screen, (52, 46, 72), badge_rect, border_radius=6)
                 draw_text(screen, "ĐÃ KHÓA", self.fonts["xs"], (165, 158, 188), badge_rect.center, "center")
 
-        # Bảng thông tin chi tiết nhân vật đang chọn (bên phải)
+        # Bảng thông tin chi tiết & chỉ số HP/Damage (bên phải)
         ch = self.selected_character
-        info = pygame.Rect(870, 136, 354, 404)
+        info = pygame.Rect(870, 136, 354, 412)
         draw_panel(screen, info, (24, 19, 44, 240), COLORS["gold"], bw=2, radius=16)
-        draw_text(screen, ch.name, self.fonts["lg"], COLORS["gold"], (info.centerx, info.top + 32), "center")
-        draw_text(screen, ch.title, self.fonts["sm"], COLORS["cyan"], (info.centerx, info.top + 66), "center")
+        title_font = self.fonts["md"] if len(ch.name) > 15 else self.fonts["lg"]
+        draw_text(screen, ch.name, title_font, COLORS["gold"], (info.centerx, info.top + 30), "center")
+        draw_text(screen, ch.title, self.fonts["sm"], COLORS["cyan"], (info.centerx, info.top + 62), "center")
 
         draw_wrapped(
             screen,
@@ -506,26 +516,27 @@ class MenuScreen:
             self.fonts["xs"],
             COLORS["text"],
             info.left + 22,
-            info.top + 96,
+            info.top + 90,
             width_chars=42,
-            line_h=20,
+            line_h=19,
             anchor="topleft",
         )
 
-        # Chỉ số & kỹ năng
+        # Chỉ số HP & sát thương chi tiết để kiểm thử
         stats = [
-            ("MÁU TỐI ĐA", "%d HP" % ch.max_hp, COLORS["green"]),
-            ("ĐÁNH THƯỜNG", ch.weapon_desc, COLORS["gold"]),
-            ("PHÒNG THỦ", "Chéo tay trước ngực (-70% ST)", COLORS["cyan"]),
-            ("CHIÊU ULTI", ch.ulti_desc, (255, 160, 235)),
+            ("MÁU TỐI ĐA (HP)", "%d HP" % ch.max_hp, COLORS["green"]),
+            ("ĐÁNH THƯỜNG (NORMAL)", "%d ST | %s" % (ch.punch_damage, ch.weapon_desc), COLORS["gold"]),
+            ("ĐÁNH MẠNH (HEAVY)", "%d ST | %s" % (ch.heavy_damage, getattr(ch, "heavy_desc", "Trọng kích")), COLORS["orange"]),
+            ("CHIÊU ULTI", "%d ST | %s" % (ch.ulti_damage, ch.ulti_desc), (255, 160, 235)),
+            ("PHÒNG THỦ (GUARD)", "Chéo tay trước ngực (-70% ST)", COLORS["cyan"]),
         ]
-        y_st = info.top + 208
+        y_st = info.top + 190
         for label, val, col in stats:
-            row = pygame.Rect(info.left + 18, y_st, info.w - 36, 40)
+            row = pygame.Rect(info.left + 18, y_st, info.w - 36, 38)
             draw_panel(screen, row, (34, 28, 60, 220), (80, 72, 114), bw=1, radius=8)
-            draw_text(screen, label, self.fonts["xs"], COLORS["muted"], (row.left + 12, row.top + 6))
-            draw_text(screen, val, self.fonts["xs"], col, (row.left + 12, row.top + 21))
-            y_st += 46
+            draw_text(screen, label, self.fonts["xs"], COLORS["muted"], (row.left + 10, row.top + 5))
+            draw_text(screen, val, self.fonts["xs"], col, (row.left + 10, row.top + 20))
+            y_st += 42
 
         # Nút chức năng
         self.btn_tutorial.draw(screen, mouse_pos)

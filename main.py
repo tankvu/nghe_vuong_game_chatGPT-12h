@@ -35,15 +35,33 @@ def poll_input(cam, keyboard_events):
         "is_moving": False,
         "move": 0.0,
         "block": False,
+        "guard": False,
+        "duck": False,
         "punches": 0,
+        "heavy": False,
+        "heavies": 0,
         "ulti": False,
+        "ulti_step": 0,
     }
     if cam is not None:
-        inp.update(cam.tracker.snapshot())
+        snap = cam.tracker.snapshot()
+        inp.update(snap)
+        # Đồng bộ cờ phòng thủ giữa guard và block
+        if inp.get("guard") or inp.get("block"):
+            inp["block"] = True
+            inp["guard"] = True
+        # Đồng bộ cờ đòn đánh mạnh (heavy / heavies)
+        if inp.get("heavy") and not inp.get("heavies"):
+            inp["heavies"] = 1
+        elif inp.get("heavies", 0) > 0:
+            inp["heavy"] = True
 
     keys = pygame.key.get_pressed()
     if keys[pygame.K_k]:
         inp["block"] = True
+        inp["guard"] = True
+    if keys[pygame.K_s] or keys[pygame.K_DOWN]:
+        inp["duck"] = True
     if keys[pygame.K_a] or keys[pygame.K_LEFT]:
         inp["move"] = -1.6
         inp["is_moving"] = True
@@ -52,6 +70,10 @@ def poll_input(cam, keyboard_events):
         inp["is_moving"] = True
 
     inp["punches"] += keyboard_events.count("punch")
+    heavy_kb = keyboard_events.count("heavy")
+    if heavy_kb > 0:
+        inp["heavies"] += heavy_kb
+        inp["heavy"] = True
     if "ulti" in keyboard_events:
         inp["ulti"] = True
     return inp
@@ -173,6 +195,8 @@ def main():
                         state = "menu"
                     elif event.key == pygame.K_j:
                         kb_events.append("punch")
+                    elif event.key == pygame.K_l:
+                        kb_events.append("heavy")
                     elif event.key == pygame.K_u:
                         kb_events.append("ulti")
                     elif event.key == pygame.K_c and cam:
